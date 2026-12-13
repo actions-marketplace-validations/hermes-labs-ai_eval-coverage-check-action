@@ -1,0 +1,57 @@
+name: Eval Coverage Check Action
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Make synthetic Inspect exports
+        shell: bash
+        run: python3 scripts/make-action-smoke-fixtures.py "$RUNNER_TEMP"
+      - name: Install action and check the complete run
+        id: complete
+        uses: ./
+        with:
+          log: ${{ runner.temp }}/complete run.json
+          roster: ${{ runner.temp }}/planned cases.json
+          scorer: grade
+      - name: Check the run with one missing case
+        id: incomplete
+        continue-on-error: true
+        uses: ./
+        with:
+          log: ${{ runner.temp }}/incomplete run.json
+          roster: ${{ runner.temp }}/planned cases.json
+          scorer: grade
+      - name: Verify runner outcomes and recorded counts
+        shell: bash
+        env:
+          COMPLETE: ${{ steps.complete.outputs.receipt }}
+          INCOMPLETE: ${{ steps.incomplete.outputs.receipt }}
+          INCOMPLETE_OUTCOME: ${{ steps.incomplete.outcome }}
+        run: |
+          test "$INCOMPLETE_OUTCOME" = failure
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          complete = json.loads(Path(os.environ["COMPLETE"]).read_text())
+          incomplete = json.loads(Path(os.environ["INCOMPLETE"]).read_text())
+          assert complete["status"] == "complete", complete
+          assert complete["states"]["fail"] == 1, complete
+          assert complete["states"]["missing_record"] == 0, complete
+          assert incomplete["status"] == "incomplete", incomplete
+          assert incomplete["states"]["missing_record"] == 1, incomplete
+          print("Complete run passed. Run with a missing planned case failed and reported one missing case.")
+          PY

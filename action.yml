@@ -1,0 +1,37 @@
+name: 'Eval Coverage Check'
+description: 'Fail CI when a planned evaluation case has no score in a finalized Inspect AI JSON export.'
+author: 'Hermes Labs'
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  log:
+    description: 'Path to the full Inspect AI JSON export.'
+    required: true
+  roster:
+    description: 'Path to a JSON array of independently planned case IDs and epochs.'
+    required: true
+  scorer:
+    description: 'Exact scorer key used in the Inspect AI export.'
+    required: true
+outputs:
+  receipt:
+    description: 'Path to the aggregate JSON receipt on the runner. Empty if the checker rejects the input.'
+    value: ${{ steps.coverage.outputs.receipt }}
+runs:
+  using: composite
+  steps:
+    - id: python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
+      with:
+        python-version: '3.12'
+        update-environment: false
+    - name: Check planned evaluation coverage
+      id: coverage
+      shell: bash
+      env:
+        PYTHON_PATH: ${{ steps.python.outputs.python-path }}
+        INSPECT_LOG: ${{ inputs.log }}
+        PLANNED_ROSTER: ${{ inputs.roster }}
+        SCORER_KEY: ${{ inputs.scorer }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/run-action.sh"
