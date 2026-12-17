@@ -60,9 +60,9 @@ test('the five-case example has no native run status to pass to the replay actio
 });
 
 test('the setup and exported workflows both pin a release with browser links', () => {
-  const pin = '718ff60ce8e392c64dfe45cf3258451811e42604'; // v0.3.0
+  const pin = 'a88831fd8ade0633f07b3de5744763ba2272429a'; // v0.3.1
   const root = 'hermes-labs-ai/eval-coverage-check-action';
-  assert.ok(readme.includes(`uses: ${root}@${pin} # v0.3.0`));
+  assert.ok(readme.includes(`uses: ${root}@${pin} # v0.3.1`));
   assert.ok(code.includes(`uses: ${root}/replay@${pin}\n`));
 });
 

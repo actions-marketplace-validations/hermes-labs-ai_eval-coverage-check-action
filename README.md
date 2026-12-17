@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: hermes-labs-ai/eval-coverage-check-action@718ff60ce8e392c64dfe45cf3258451811e42604 # v0.3.0
+      - uses: hermes-labs-ai/eval-coverage-check-action@a88831fd8ade0633f07b3de5744763ba2272429a # v0.3.1
         with:
           log: evals/run.json
           roster: evals/planned.json
