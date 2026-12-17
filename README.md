@@ -41,7 +41,7 @@ jobs:
           scorer: match
 ```
 
-The action supports Linux and macOS runners. It installs the hash-pinned [Eval Coverage Check 0.3.0 wheel](https://pypi.org/project/eval-coverage-check/0.3.0/) in a temporary environment. It requires outbound access to GitHub and PyPI for setup. It needs no model, API key or secrets.
+The action supports Linux and macOS runners. It installs the hash-pinned [Eval Coverage Check 0.4.2 wheel](https://pypi.org/project/eval-coverage-check/0.4.2/) in a temporary environment. It requires outbound access to GitHub and PyPI for setup. It needs no model, API key or secrets.
 
 | Result | Job behavior |
 | --- | --- |
@@ -49,9 +49,11 @@ The action supports Linux and macOS runners. It installs the hash-pinned [Eval C
 | A planned case is missing or unscored, or the run is held | The action fails and writes an aggregate receipt. |
 | Invalid or unsupported input | The action fails with an error and no receipt. |
 
+**Rescored logs.** From action v0.3.1, a repeated score name can stop the check. Inspect can use `match` for one scoring pass on some cases and another pass on the rest. The action rejects that key and potential numbered variants such as `match1` without a receipt. Keep the original log and use distinct score names or score a separate copy with one scorer.
+
 ## Reproduce a coverage gap
 
-In a v0.3.0 job summary, choose **Replay these counts in your browser**. Change a count and run the example again. The new workflow will produce its own replay link. If you have a v0.2.0 summary, paste its `counts` JSON into the [browser replay](https://hermes-labs-ai.github.io/eval-coverage-check-action/#replay) under **Edit counts or replay a GitHub report**. The original v0.1.0 prints JSON only.
+In a v0.3.0 or later job summary, choose **Replay these counts in your browser**. Change a count and run the example again. The new workflow will produce its own replay link. If you have a v0.2.0 summary, paste its `counts` JSON into the [browser replay](https://hermes-labs-ai.github.io/eval-coverage-check-action/#replay) under **Edit counts or replay a GitHub report**. The original v0.1.0 prints JSON only.
 
 Open the workflow summary and expand **Reproduce these counts in another repository**. The example works without your logs, a checkout or a model. Copy the workflow into your own repository and run it manually. For example, `{"pass": 1, "missing_record": 1}` fails with one of two cases scored. Change it to `{"pass": 1, "fail": 1}` and run again. Both cases now have scores, so coverage succeeds. Each run produces a fresh example.
 
@@ -67,4 +69,4 @@ Each valid receipt adds Markdown to the job summary. Its `report` output points 
 
 [Eval Coverage Check source, output contract and format details](https://github.com/hermes-labs-ai/eval-coverage-check)
 
-The [standalone page](docs/index.html) includes the MIT-licensed [0.3.0 browser checker](https://github.com/hermes-labs-ai/eval-coverage-check/tree/v0.3.0/browser) from the [static bundle](https://huggingface.co/spaces/hermes-labs-ai/eval-coverage-check/blob/e5a71274710cf8dcb6c9a77a48580bec3a6b32d5/index.html) and an editor for replay counts. Save the HTML file to run it offline. Use public examples on the hosted page. Run `node --test tests/browser.test.mjs` to check the page integrity and synthetic examples.
+The [standalone page](docs/index.html) includes the MIT-licensed [0.3.0 browser checker](https://github.com/hermes-labs-ai/eval-coverage-check/tree/v0.3.0/browser) from the [static bundle](https://huggingface.co/spaces/hermes-labs-ai/eval-coverage-check/blob/e5a71274710cf8dcb6c9a77a48580bec3a6b32d5/index.html) with the [0.4.2 scorer guard](https://github.com/hermes-labs-ai/eval-coverage-check/blob/v0.4.2/browser/inspect-json.mjs) and an editor for replay counts. Save the HTML file to run it offline. Use public examples on the hosted page. Run `node --test tests/browser.test.mjs` to check the page integrity and synthetic examples.

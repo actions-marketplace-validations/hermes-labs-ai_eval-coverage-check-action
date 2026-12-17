@@ -20,8 +20,8 @@ test('bundled page pins both inline assets and disables network requests', () =>
 // Use the exact standalone functions, without DOM bindings or network access.
 const core = code.slice(0, code.indexOf('var $ ='));
 const generator = code.slice(code.indexOf('const anomalyKeys'), code.indexOf('function showReplay'));
-const {compact, synthetic, parseInput, audit, EXAMPLE} = vm.runInNewContext(
-  core + generator + '\n({compact, synthetic, parseInput, audit, EXAMPLE})', {TextEncoder});
+const {compact, synthetic, parseInput, audit, EXAMPLE, normalizeInspect} = vm.runInNewContext(
+  core + generator + '\n({compact, synthetic, parseInput, audit, EXAMPLE, normalizeInspect})', {TextEncoder});
 
 test('Marketplace link yields the classroom result and a reusable example', () => {
   const fragment = readme.match(/#counts=([^)]+)/)[1];
@@ -64,4 +64,22 @@ test('the setup and exported workflows both pin a release with browser links', (
   const root = 'hermes-labs-ai/eval-coverage-check-action';
   assert.ok(readme.includes(`uses: ${root}@${pin} # v0.3.0`));
   assert.ok(code.includes(`uses: ${root}/replay@${pin}\n`));
+});
+
+test('a key shared by two scoring passes cannot produce a complete receipt', () => {
+  const plan = [{id: 1, epoch: 1}, {id: 2, epoch: 1}];
+  const log = {
+    version: 2, status: 'success',
+    eval: {run_id: 'example', eval_id: 'retry', packages: {inspect_ai: '0.3.297'},
+           scorers: [{name: 'grade'}, {name: 'grade'}]},
+    samples: [
+      {...plan[0], scores: {grade: {value: 'C'}}},
+      {...plan[1], scores: {grade: {value: 'I'}, grade1: {value: 'C'}}},
+    ],
+  };
+  for (const key of ['grade', 'grade1']) {
+    assert.throws(() => normalizeInspect(log, plan, key), /Repeated Inspect scorer name/);
+  }
+  log.eval.scorers[1].score_name = 'other';
+  assert.equal(audit(normalizeInspect(log, plan, 'grade').input).summary.status, 'complete');
 });

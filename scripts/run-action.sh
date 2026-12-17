@@ -6,7 +6,7 @@ trap 'rm -rf "$environment"' EXIT
 "$PYTHON_PATH" -I -m venv "$environment"
 
 cat > "$environment/requirements.txt" <<'LOCK'
-eval-coverage-check==0.3.0 --hash=sha256:b86d1bf5c726541ecd7d28116876d31829bf974f867df153868acadce6cff289
+eval-coverage-check==0.4.2 --hash=sha256:e56fffc96c0b8b01f7f51de85f814f9c15196cdef5795720d8062543ae7092af
 LOCK
 "$environment/bin/python" -I -m pip --isolated install --disable-pip-version-check \
   --index-url https://pypi.org/simple --no-deps --only-binary=:all: --require-hashes \
