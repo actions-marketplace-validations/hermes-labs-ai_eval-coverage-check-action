@@ -83,3 +83,11 @@ test('a key shared by two scoring passes cannot produce a complete receipt', () 
   log.eval.scorers[1].score_name = 'other';
   assert.equal(audit(normalizeInspect(log, plan, 'grade').input).summary.status, 'complete');
 });
+
+test('offline instructions use the same release as the runner', () => {
+  const runner = readFileSync(new URL('../scripts/run-action.sh', import.meta.url), 'utf8');
+  const version = runner.match(/eval-coverage-check==([0-9.]+) --hash=/)[1];
+  const url = 'https://github.com/hermes-labs-ai/eval-coverage-check';
+  assert.ok(html.includes(url + '/releases/download/v' + version + '/eval-coverage-check.zip'));
+  assert.ok(html.includes(url + '/blob/v' + version + '/browser/README.md'));
+});
