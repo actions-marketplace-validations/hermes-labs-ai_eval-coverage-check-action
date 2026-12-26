@@ -92,6 +92,14 @@ test('offline instructions use the same release as the runner', () => {
   assert.ok(html.includes(url + '/blob/v' + version + '/browser/README.md'));
 });
 
+test('the paired exercise opens from results without sharing replay counts', () => {
+  const result = html.match(/<section id="result"[\s\S]*?<\/section>/)[0];
+  const exercise = 'https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/paired-coverage';
+  assert.ok(result.includes('target="_blank" rel="noopener noreferrer" href="' + exercise + '"'));
+  assert.equal(html.split(exercise).length - 1, 1);
+  assert.ok(!code.includes('paired-coverage'));
+});
+
 test('the free analysis precedes a fixed, private route to paid help', () => {
   const aside = html.match(/<aside role="note">([\s\S]*?)<\/aside>/)[1];
   const guide = 'https://hermes-labs.ai/research/inspect-ai-score-missing-samples';

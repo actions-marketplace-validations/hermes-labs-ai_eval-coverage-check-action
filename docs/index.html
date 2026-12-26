@@ -815,6 +815,7 @@ openReplay();
       <div class="table-wrap" tabindex="0" role="region" aria-label="Local case states"><table><thead><tr><th scope="col">Case ID</th><th scope="col">Type</th><th scope="col">Epoch</th><th scope="col" id="first-state">State</th><th scope="col" id="second-state" hidden>After</th><th scope="col" id="outcome" hidden>Outcome</th></tr></thead><tbody id="cases"></tbody></table></div></details>
       <button id="download" type="button" class="secondary">Download aggregate receipt ↓</button>
       <p class="quiet">The receipt includes counts and checker version. File checks also include input hashes. It omits case IDs, run labels, prompts, answers and tracebacks.</p>
+      <p>The GitHub Action checks one run at a time. In a separate <a target="_blank" rel="noopener noreferrer" href="https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/paired-coverage">synthetic exercise on paired scores</a>, each pair needs two valid responses. How can a run with 40 responses and one with 36 both score 18 of 20 pairs?</p>
     </section>
     <section id="your-run" class="input-section" aria-labelledby="input-title">
       <p class="eyebrow">Use your own evidence</p><h2 id="input-title">One or two runs. One roster. One scorer.</h2>
